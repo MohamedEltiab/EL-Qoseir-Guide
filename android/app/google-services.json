@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "759694663603",
+    "project_id": "qoseir-guide",
+    "storage_bucket": "qoseir-guide.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759694663603:android:bcb35f930840ec7511f5c6",
+        "android_client_info": {
+          "package_name": "com.example.untitled"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaDJlbj0Ulzl-V_hgoKaGegsWy0AJArws"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

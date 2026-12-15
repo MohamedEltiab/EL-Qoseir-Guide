@@ -1,0 +1,44 @@
+
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+
+    // Flutter Gradle Plugin
+    id "dev.flutter.flutter-gradle-plugin"
+
+    // Firebase Google Services Plugin
+    id "com.google.gms.google-services"
+}
+
+android {
+    namespace = "com.example.untitled"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = "25.1.8937393"
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        applicationId = "com.example.untitled"
+        minSdk = 24
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.debug
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
