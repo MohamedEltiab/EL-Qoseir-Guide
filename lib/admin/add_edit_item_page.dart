@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/category_item_model.dart';
 import '../services/firebase_service.dart';
 
@@ -152,9 +153,21 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     });
   }
 
-  Future<void> _saveItem() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _openMapToPickLocation() async {
+    final query = Uri.encodeComponent('القصير, البحر الأحمر');
+    final mapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    try {
+      await launchUrl(mapsUrl, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح تطبيق الخرائط')),
+        );
+      }
+    }
+  }
 
+  Future<void> _saveItem() async {
     setState(() => _isLoading = true);
 
     try {
@@ -169,13 +182,18 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
       final isRealEstate = _categoryKey == 'real_estate';
       final isDoctor = _categoryKey == 'doctors';
 
+      final String rawName = _nameArController.text.trim();
+      final String nameText = rawName.isNotEmpty
+          ? rawName
+          : (isRealEstate ? 'عقار في القصير' : (isDoctor ? 'طبيب بالقصير' : 'مكان بالقصير'));
+
       final newItem = CategoryItemModel(
         id: widget.itemToEdit?.id,
         categoryKey: _categoryKey,
         name: LocalizedText(
-          ar: _nameArController.text.trim(),
-          en: _nameEnController.text.trim().isNotEmpty ? _nameEnController.text.trim() : _nameArController.text.trim(),
-          fr: _nameArController.text.trim(),
+          ar: nameText,
+          en: _nameEnController.text.trim().isNotEmpty ? _nameEnController.text.trim() : nameText,
+          fr: nameText,
         ),
         sub: LocalizedText(
           ar: _subArController.text.trim(),
@@ -188,9 +206,9 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
           fr: _descArController.text.trim(),
         ),
         address: LocalizedText(
-          ar: _addressArController.text.trim(),
-          en: _addressEnController.text.trim().isNotEmpty ? _addressEnController.text.trim() : _addressArController.text.trim(),
-          fr: _addressArController.text.trim(),
+          ar: _addressArController.text.trim().isNotEmpty ? _addressArController.text.trim() : 'القصير، البحر الأحمر',
+          en: _addressEnController.text.trim().isNotEmpty ? _addressEnController.text.trim() : 'El Qoseir, Red Sea',
+          fr: _addressArController.text.trim().isNotEmpty ? _addressArController.text.trim() : 'El Qoseir, Red Sea',
         ),
         hours: LocalizedText(
           ar: _hoursArController.text.trim(),
@@ -234,16 +252,16 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   // عناوين وتلميحات حقول النماذج لكل قسم
   String _getCategoryNameTitle() {
     switch (_categoryKey) {
-      case 'doctors': return 'اسم الطبيب واللقب';
-      case 'real_estate': return 'عنوان الإعلان / اسم العقار';
-      case 'restaurants': return 'اسم المطعم أو الكافيه';
-      case 'shops': return 'اسم المتجر / المحل';
-      case 'pharmacies': return 'اسم الصيدلية';
-      case 'hotels': return 'اسم الفندق أو القرية السياحية';
-      case 'education': return 'اسم المدرسة / الأكاديمية / المعلم';
-      case 'transport': return 'اسم خدمة / خط المواصلات';
-      case 'services': return 'اسم الخدمة / المكتب';
-      default: return 'اسم المكان / الخدمة';
+      case 'doctors': return 'اسم الطبيب واللقب (اختياري)';
+      case 'real_estate': return 'عنوان الإعلان / اسم العقار (اختياري)';
+      case 'restaurants': return 'اسم المطعم أو الكافيه (اختياري)';
+      case 'shops': return 'اسم المتجر / المحل (اختياري)';
+      case 'pharmacies': return 'اسم الصيدلية (اختياري)';
+      case 'hotels': return 'اسم الفندق أو القرية السياحية (اختياري)';
+      case 'education': return 'اسم المدرسة / الأكاديمية / المعلم (اختياري)';
+      case 'transport': return 'اسم خدمة / خط المواصلات (اختياري)';
+      case 'services': return 'اسم الخدمة / المكتب (اختياري)';
+      default: return 'اسم المكان / الخدمة (اختياري)';
     }
   }
 
@@ -264,16 +282,16 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
   String _getCategorySubTitle() {
     switch (_categoryKey) {
-      case 'doctors': return 'التخصص والدرجة العلمية';
-      case 'real_estate': return 'نوع العقار والمساحة والتقسيم';
-      case 'restaurants': return 'نوع المأكولات والمشروبات';
-      case 'shops': return 'نشاط المتجر والمنتجات';
-      case 'pharmacies': return 'خدمات الصيدلية المميزة';
-      case 'hotels': return 'نوع الإقامة ودرجة النجوم';
-      case 'education': return 'المراحل الدراسية والمواد';
-      case 'transport': return 'نوع الوسيلة وخط السير';
-      case 'services': return 'مجال الخدمة والتخصص';
-      default: return 'الوصف القصير / التخصص';
+      case 'doctors': return 'التخصص والدرجة العلمية (اختياري)';
+      case 'real_estate': return 'نوع العقار والمساحة والتقسيم (اختياري)';
+      case 'restaurants': return 'نوع المأكولات والمشروبات (اختياري)';
+      case 'shops': return 'نشاط المتجر والمنتجات (اختياري)';
+      case 'pharmacies': return 'خدمات الصيدلية المميزة (اختياري)';
+      case 'hotels': return 'نوع الإقامة ودرجة النجوم (اختياري)';
+      case 'education': return 'المراحل الدراسية والمواد (اختياري)';
+      case 'transport': return 'نوع الوسيلة وخط السير (اختياري)';
+      case 'services': return 'مجال الخدمة والتخصص (اختياري)';
+      default: return 'الوصف القصير / التخصص (اختياري)';
     }
   }
 
@@ -294,11 +312,11 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
   String _getCategoryHoursTitle() {
     switch (_categoryKey) {
-      case 'real_estate': return 'السعر وشروط الدفع';
-      case 'doctors': return 'مواعيد الكشف والعيادة';
-      case 'hotels': return 'سعر الليلة ونوع الإقامة';
-      case 'transport': return 'مواعيد الرحلات والتعرفة';
-      default: return 'مواعيد العمل والإغلاق';
+      case 'real_estate': return 'السعر وشروط الدفع (اختياري)';
+      case 'doctors': return 'مواعيد الكشف والعيادة (اختياري)';
+      case 'hotels': return 'سعر الليلة ونوع الإقامة (اختياري)';
+      case 'transport': return 'مواعيد الرحلات والتعرفة (اختياري)';
+      default: return 'مواعيد العمل والإغلاق (اختياري)';
     }
   }
 
@@ -314,10 +332,10 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
   String _getCategoryDescTitle() {
     switch (_categoryKey) {
-      case 'real_estate': return 'تفاصيل ومواصفات العقار بالكامل';
-      case 'doctors': return 'خدمات العيادة والمؤهلات والأجهزة';
-      case 'hotels': return 'المميزات والخدمات المتاحة بالفندق';
-      default: return 'التفاصيل والشرح الكامل للمكان أو الخدمة';
+      case 'real_estate': return 'تفاصيل ومواصفات العقار بالكامل (اختياري)';
+      case 'doctors': return 'خدمات العيادة والمؤهلات والأجهزة (اختياري)';
+      case 'hotels': return 'المميزات والخدمات المتاحة بالفندق (اختياري)';
+      default: return 'التفاصيل والشرح الكامل للمكان أو الخدمة (اختياري)';
     }
   }
 
@@ -410,7 +428,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                     // الاسم / العنوان الرئيسي
                     Text(_getCategoryNameTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_nameArController, _getCategoryNameHint(), required: true),
+                    _buildTextField(_nameArController, _getCategoryNameHint()),
                     const SizedBox(height: 10),
                     _buildTextField(_nameEnController, 'الاسم بالإنجليزي (اختياري)'),
                     const SizedBox(height: 20),
@@ -418,41 +436,52 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                     // التخصص / الوصف القصير
                     Text(_getCategorySubTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_subArController, _getCategorySubHint(), required: true),
+                    _buildTextField(_subArController, _getCategorySubHint()),
                     const SizedBox(height: 20),
 
                     // السعر أو مواعيد العمل
                     Text(_getCategoryHoursTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_hoursArController, _getCategoryHoursHint(), required: true),
+                    _buildTextField(_hoursArController, _getCategoryHoursHint()),
                     const SizedBox(height: 20),
 
                     // التفاصيل والمعلومات
                     Text(_getCategoryDescTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_descArController, _getCategoryDescHint(), maxLines: 4, required: true),
+                    _buildTextField(_descArController, _getCategoryDescHint(), maxLines: 4),
                     const SizedBox(height: 20),
 
                     // العنوان في القصير
-                    const Text('العنوان والموقع التفصيلي بالقصير 📍', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const Text('العنوان والموقع التفصيلي بالقصير 📍 (اختياري)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_addressArController, 'مثال: شارع الكورنيش، بجوار البنك الأهلي، القصير', required: true),
+                    _buildTextField(_addressArController, 'مثال: شارع الكورنيش، بجوار البنك الأهلي، القصير'),
                     const SizedBox(height: 20),
 
-                    // رابط الموقع على خرائط جوجل (جديد)
-                    const Text('رابط الموقع على خرائط جوجل (Google Maps URL)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue)),
+                    // التوجيه والخريطة
+                    const Text('تحديد المكان على الخريطة 🗺️', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue)),
                     const SizedBox(height: 4),
-                    const Text('انسخ رابط اللوكيشن من خرائط جوجل وضعه هنا لتوجيه المستخدمين بدقة برأس الخريطة', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                    const SizedBox(height: 8),
-                    _buildTextField(_mapUrlController, 'مثال: https://maps.app.goo.gl/xxx أو رابط موقع Google Maps', keyboardType: TextInputType.url),
+                    const Text('يمكنك فتح الخريطة لتحديد المكان بنفسك، أو تلصق رابط اللوكيشن (اختياري)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _openMapToPickLocation,
+                      icon: const Icon(Icons.map_rounded, color: Colors.blue),
+                      label: const Text('📍 فتح الخريطة لاختيار وتحديد الموقع', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 15)),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 48),
+                        side: const BorderSide(color: Colors.blue, width: 1.5),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildTextField(_mapUrlController, 'ضع رابط Google Maps أو اتركه فارغاً (اختياري)', keyboardType: TextInputType.url),
                     const SizedBox(height: 20),
 
                     // أرقام التواصل والتقييم والعيادة
-                    const Text('أرقام التواصل والتفاعل 📞', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const Text('أرقام التواصل والتفاعل 📞 (اختياري)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_phoneController, 'رقم الهاتف للتواصل المباشر', keyboardType: TextInputType.phone, required: true),
+                    _buildTextField(_phoneController, 'رقم الهاتف للتواصل المباشر', keyboardType: TextInputType.phone),
                     const SizedBox(height: 10),
-                    _buildTextField(_whatsappController, 'رقم الواتساب WhatsApp', keyboardType: TextInputType.phone, required: true),
+                    _buildTextField(_whatsappController, 'رقم الواتساب WhatsApp', keyboardType: TextInputType.phone),
                     
                     if (!isRealEstate) ...[
                       const SizedBox(height: 10),
@@ -559,7 +588,6 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   Widget _buildTextField(
     TextEditingController controller,
     String label, {
-    bool required = false,
     int maxLines = 1,
     TextInputType keyboardType = TextInputType.text,
   }) {
@@ -571,12 +599,6 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
         labelText: label,
         border: const OutlineInputBorder(),
       ),
-      validator: required
-          ? (val) {
-              if (val == null || val.trim().isEmpty) return 'هذا الحقل مطلوب';
-              return null;
-            }
-          : null,
     );
   }
 }
