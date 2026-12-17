@@ -31,8 +31,14 @@ class ItemDetailsPage extends StatelessWidget {
 
   Future<void> _openGoogleMaps(BuildContext context) async {
     final String addressText = item.address.get('ar');
-    final query = Uri.encodeComponent('$addressText, القصير, البحر الأحمر');
-    final googleMapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    Uri googleMapsUrl;
+    if (item.mapUrl != null && item.mapUrl!.trim().isNotEmpty) {
+      final rawUrl = item.mapUrl!.trim();
+      googleMapsUrl = Uri.parse(rawUrl.startsWith('http') ? rawUrl : 'https://$rawUrl');
+    } else {
+      final query = Uri.encodeComponent('$addressText, القصير, البحر الأحمر');
+      googleMapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    }
     try {
       if (!await launchUrl(googleMapsUrl, mode: LaunchMode.externalApplication)) {
         if (context.mounted) {

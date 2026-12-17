@@ -82,6 +82,7 @@ class CategoryItemModel {
   final double rating;
   final LocalizedText? clinic;
   final String? realEstateArea;
+  final String? mapUrl;
   final String categoryKey;
   final Widget page;
 
@@ -98,6 +99,7 @@ class CategoryItemModel {
     this.rating = 0.0,
     this.clinic,
     this.realEstateArea,
+    this.mapUrl,
     required this.categoryKey,
     required this.page,
   });
@@ -115,6 +117,7 @@ class CategoryItemModel {
       'rating': rating,
       if (clinic != null) 'clinic': clinic!.toMap(),
       if (realEstateArea != null && realEstateArea!.isNotEmpty) 'realEstateArea': realEstateArea,
+      if (mapUrl != null && mapUrl!.isNotEmpty) 'mapUrl': mapUrl,
       'categoryKey': categoryKey.trim().toLowerCase(),
     };
   }
@@ -135,6 +138,7 @@ class CategoryItemModel {
       rating: (doc['rating'] as num?)?.toDouble() ?? 0.0,
       clinic: doc['clinic'] != null ? LocalizedText.fromMap(doc['clinic']) : null,
       realEstateArea: doc['realEstateArea']?.toString(),
+      mapUrl: doc['mapUrl']?.toString() ?? doc['map_url']?.toString(),
       categoryKey: catKey,
       page: getCategoryPage(catKey),
     );

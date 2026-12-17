@@ -36,9 +36,15 @@ class _CategoryListTemplateState extends State<CategoryListTemplate> {
     await launchUrl(url);
   }
 
-  Future<void> _openGoogleMaps(String addressText) async {
-    final query = Uri.encodeComponent('$addressText, القصير, البحر الأحمر');
-    final googleMapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+  Future<void> _openGoogleMaps(String addressText, String? mapUrl) async {
+    Uri googleMapsUrl;
+    if (mapUrl != null && mapUrl.trim().isNotEmpty) {
+      final rawUrl = mapUrl.trim();
+      googleMapsUrl = Uri.parse(rawUrl.startsWith('http') ? rawUrl : 'https://$rawUrl');
+    } else {
+      final query = Uri.encodeComponent('$addressText, القصير, البحر الأحمر');
+      googleMapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    }
     try {
       await launchUrl(googleMapsUrl, mode: LaunchMode.externalApplication);
     } catch (_) {}
@@ -261,7 +267,7 @@ class _CategoryListTemplateState extends State<CategoryListTemplate> {
                                                     () => _launchWhatsApp(item.whatsapp))),
                                             const SizedBox(width: 8),
                                             IconButton.filled(
-                                              onPressed: () => _openGoogleMaps(item.address.get(locale)),
+                                              onPressed: () => _openGoogleMaps(item.address.get(locale), item.mapUrl),
                                               icon: const Icon(Icons.map_rounded),
                                               style: IconButton.styleFrom(backgroundColor: const Color(0xFFD32F2F), foregroundColor: Colors.white),
                                               tooltip: 'خرائط جوجل',

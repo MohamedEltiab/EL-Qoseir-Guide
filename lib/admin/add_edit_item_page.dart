@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/category_item_model.dart';
 import '../services/firebase_service.dart';
-import '../translations.dart';
 
 class AddEditItemPage extends StatefulWidget {
   final CategoryItemModel? itemToEdit;
@@ -41,6 +40,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   final _whatsappController = TextEditingController();
   final _ratingController = TextEditingController();
   final _clinicArController = TextEditingController();
+  final _mapUrlController = TextEditingController();
 
   String _selectedRealEstateArea = kRealEstateAreas.first;
 
@@ -50,15 +50,15 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   bool _isLoading = false;
 
   final List<Map<String, String>> _categories = [
-    {'key': 'restaurants', 'label': 'مطاعم'},
-    {'key': 'doctors', 'label': 'أطباء'},
+    {'key': 'restaurants', 'label': 'مطاعم وكافيهات'},
+    {'key': 'doctors', 'label': 'أطباء وعيادات'},
     {'key': 'pharmacies', 'label': 'صيدليات'},
-    {'key': 'shops', 'label': 'محلات'},
-    {'key': 'hotels', 'label': 'فنادق'},
-    {'key': 'education', 'label': 'تعليم'},
-    {'key': 'transport', 'label': 'مواصلات'},
-    {'key': 'services', 'label': 'خدمات'},
-    {'key': 'real_estate', 'label': 'عقارات'},
+    {'key': 'shops', 'label': 'محلات ومتاجر'},
+    {'key': 'hotels', 'label': 'فنادق وقرى سياحية'},
+    {'key': 'education', 'label': 'تعليم ومراكز'},
+    {'key': 'transport', 'label': 'مواصلات ورحلات'},
+    {'key': 'services', 'label': 'خدمات عامة'},
+    {'key': 'real_estate', 'label': 'عقارات وأراضي'},
   ];
 
   @override
@@ -92,6 +92,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
       _whatsappController.text = item.whatsapp;
       _ratingController.text = item.rating > 0 ? item.rating.toString() : '4.8';
       _clinicArController.text = item.clinic?.ar ?? '';
+      _mapUrlController.text = item.mapUrl ?? '';
     } else {
       _ratingController.text = '4.8';
     }
@@ -113,6 +114,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     _whatsappController.dispose();
     _ratingController.dispose();
     _clinicArController.dispose();
+    _mapUrlController.dispose();
     super.dispose();
   }
 
@@ -203,6 +205,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
             ? LocalizedText(ar: _clinicArController.text.trim(), en: _clinicArController.text.trim(), fr: _clinicArController.text.trim())
             : null,
         realEstateArea: isRealEstate ? _selectedRealEstateArea : null,
+        mapUrl: _mapUrlController.text.trim().isNotEmpty ? _mapUrlController.text.trim() : null,
         page: CategoryItemModel.getCategoryPage(_categoryKey),
       );
 
@@ -228,49 +231,102 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     }
   }
 
+  // عناوين وتلميحات حقول النماذج لكل قسم
+  String _getCategoryNameTitle() {
+    switch (_categoryKey) {
+      case 'doctors': return 'اسم الطبيب واللقب';
+      case 'real_estate': return 'عنوان الإعلان / اسم العقار';
+      case 'restaurants': return 'اسم المطعم أو الكافيه';
+      case 'shops': return 'اسم المتجر / المحل';
+      case 'pharmacies': return 'اسم الصيدلية';
+      case 'hotels': return 'اسم الفندق أو القرية السياحية';
+      case 'education': return 'اسم المدرسة / الأكاديمية / المعلم';
+      case 'transport': return 'اسم خدمة / خط المواصلات';
+      case 'services': return 'اسم الخدمة / المكتب';
+      default: return 'اسم المكان / الخدمة';
+    }
+  }
+
   String _getCategoryNameHint() {
     switch (_categoryKey) {
-      case 'doctors': return 'مثال: د. أحمد علي - استشاري الباطنة';
-      case 'real_estate': return 'مثال: شقة فاخرة للبيع بفيو الممشى الجديد';
-      case 'restaurants': return 'مثال: مطعم الأصدقاء';
-      case 'shops': return 'مثال: محل البركة للتمور والأغذية';
-      case 'pharmacies': return 'مثال: صيدلية مصر';
-      case 'hotels': return 'مثال: فندق وفندق البثينة';
-      case 'education': return 'مثال: أكاديمية التفوق التعليمية';
-      case 'transport': return 'مثال: مكتب مواصلات القصير';
-      case 'services': return 'مثال: مكتب الخدمات العامة والتخليص';
-      default: return 'اسم المكان/الخدمة بالعربي';
+      case 'doctors': return 'مثال: د. أحمد علي - استشاري الباطنة والقلب';
+      case 'real_estate': return 'مثال: شقة للبيع بفيو البحر بالممشى الجديد';
+      case 'restaurants': return 'مثال: مطعم الأصدقاء للمأكولات البحرية';
+      case 'shops': return 'مثال: محل البركة للتمور والمواد الغذائية';
+      case 'pharmacies': return 'مثال: صيدلية مصر الحديثة';
+      case 'hotels': return 'مثال: منتجع وفندق فلامنكو الشاطئي';
+      case 'education': return 'مثال: أكاديمية التفوق للغات والتدريب';
+      case 'transport': return 'مثال: خط رحلات القصير ⇄ الغردقة';
+      case 'services': return 'مثال: مكتب النجم للخدمات العامة والتصاريح';
+      default: return 'الاسم بالعربي';
+    }
+  }
+
+  String _getCategorySubTitle() {
+    switch (_categoryKey) {
+      case 'doctors': return 'التخصص والدرجة العلمية';
+      case 'real_estate': return 'نوع العقار والمساحة والتقسيم';
+      case 'restaurants': return 'نوع المأكولات والمشروبات';
+      case 'shops': return 'نشاط المتجر والمنتجات';
+      case 'pharmacies': return 'خدمات الصيدلية المميزة';
+      case 'hotels': return 'نوع الإقامة ودرجة النجوم';
+      case 'education': return 'المراحل الدراسية والمواد';
+      case 'transport': return 'نوع الوسيلة وخط السير';
+      case 'services': return 'مجال الخدمة والتخصص';
+      default: return 'الوصف القصير / التخصص';
     }
   }
 
   String _getCategorySubHint() {
     switch (_categoryKey) {
-      case 'doctors': return 'مثال: استشاري الباطنة والكبد والتغذية';
-      case 'real_estate': return 'مثال: شقة للبيع - 130 م² - 3 غرف - تشطيب لوكس';
+      case 'doctors': return 'مثال: استشاري الباطنة والكبد - ماجستير جامعة القاهرة';
+      case 'real_estate': return 'مثال: شقة للبيع - 140م² - 3 غرف وتشطيب سوبر لوكس';
       case 'restaurants': return 'مثال: أسماك ومأكولات بحرية ووجبات سريعة';
-      case 'shops': return 'مثال: ملابس رجالي وأطفال وأحذية';
-      case 'pharmacies': return 'مثال: جميع الأدوية والمستلزمات الطبية 24 ساعة';
-      case 'hotels': return 'مثال: إقامة شاطئية 4 نجوم مع الإفطار';
-      case 'education': return 'مثال: دروس تقوية ودروس لغات ومرحلة ثانوية';
-      case 'transport': return 'مثال: رحلات يومية من القصير إلى الغردقة وقنا';
-      case 'services': return 'مثال: صيانة وشحن واستشارات قانوية';
-      default: return 'الوصف القصير / التخصص';
+      case 'shops': return 'مثال: ملابس رجالي وأطفال وأحذية ماركات';
+      case 'pharmacies': return 'مثال: مستلزمات طبية، تركيبات وتوصيل منازل 24 س';
+      case 'hotels': return 'مثال: إقامة شاطئية 4 نجوم مع إفطار وعشاء';
+      case 'education': return 'مثال: كورسات لغات، تأسيس وأبرز المواد للمرحلة الثانوية';
+      case 'transport': return 'مثال: سيارة ليموزين رحلات خاصة ونقل ركاب يومي';
+      case 'services': return 'مثال: أعمال سباكة، كهرباء، صيانة تكييفات';
+      default: return 'الوصف القصير';
+    }
+  }
+
+  String _getCategoryHoursTitle() {
+    switch (_categoryKey) {
+      case 'real_estate': return 'السعر وشروط الدفع';
+      case 'doctors': return 'مواعيد الكشف والعيادة';
+      case 'hotels': return 'سعر الليلة ونوع الإقامة';
+      case 'transport': return 'مواعيد الرحلات والتعرفة';
+      default: return 'مواعيد العمل والإغلاق';
     }
   }
 
   String _getCategoryHoursHint() {
     switch (_categoryKey) {
-      case 'real_estate': return 'مثال: 850,000 ج.م (أو 4,000 شهرياً)';
-      case 'doctors': return 'مثال: من 5 مساءً إلى 10 مساءً عدا الجمعة';
-      default: return 'مثال: من 9 صباحاً إلى 12 منتصف الليل أو 24 ساعة';
+      case 'real_estate': return 'مثال: 850,000 ج.م (كاش أو تقسيط على سنة)';
+      case 'doctors': return 'مثال: يومياً من 5 مساءً إلى 10 مساءً عدا الجمعة';
+      case 'hotels': return 'مثال: 1200 ج.م / الليلة (شامل إفطار وغداء)';
+      case 'transport': return 'مثال: رحلات كل ساعة من 7 صباحاً حتي 11 مساءً - 50 ج.م';
+      default: return 'مثال: يومياً من 9 صباحاً إلى 12 منتصف الليل';
+    }
+  }
+
+  String _getCategoryDescTitle() {
+    switch (_categoryKey) {
+      case 'real_estate': return 'تفاصيل ومواصفات العقار بالكامل';
+      case 'doctors': return 'خدمات العيادة والمؤهلات والأجهزة';
+      case 'hotels': return 'المميزات والخدمات المتاحة بالفندق';
+      default: return 'التفاصيل والشرح الكامل للمكان أو الخدمة';
     }
   }
 
   String _getCategoryDescHint() {
     switch (_categoryKey) {
-      case 'real_estate': return 'تفاصيل العقار، الدور، عدد الغرف والحمامات، حالة المرافق...';
-      case 'doctors': return 'المؤهلات، الأجهزة المتاحة بالعيادة، الكشوفات والخدمات...';
-      default: return 'شرح كامل وتفاصيل الخدمات والمميزات المتاحة';
+      case 'real_estate': return 'المواصفات كاملة: الدور، عدد الغرف والحمامات، حالة التشطيب والمرافق والعدادات...';
+      case 'doctors': return 'الشهادات والمؤهلات، الفحوصات المتوفرة بالعيادة والأجهزة الحديثة...';
+      case 'hotels': return 'حمام سباحة، شاطئ خاص، تكييف، واي فاي مجاني، مطاعم وأنشطة ترفيهية...';
+      default: return 'شرح كامل لكل الخدمات والمميزات والعروض المتوفرة للعملاء...';
     }
   }
 
@@ -282,7 +338,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? (isRealEstate ? 'تعديل عقار' : 'تعديل بيانات المكان') : (isRealEstate ? 'إضافة عقار جديد' : 'إضافة مكان / خدمة جديد')),
+        title: Text(isEdit ? 'تعديل البيانات' : 'إضافة مكان / خدمة جديد'),
         centerTitle: true,
       ),
       body: _isLoading
@@ -312,7 +368,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                       items: _categories.map((c) {
                         return DropdownMenuItem(
                           value: c['key'],
-                          child: Text(AppTranslations.translate(context, c['key']!)),
+                          child: Text(c['label']!),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -323,8 +379,9 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                     ),
                     const SizedBox(height: 20),
 
+                    // التقسيم الخاص بالعقارات
                     if (isRealEstate) ...[
-                      const Text('التقسيم / المنطقة (في القصير)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.purple)),
+                      const Text('التقسيم / المنطقة في القصير 📍', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.purple)),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
                         value: _selectedRealEstateArea,
@@ -344,48 +401,56 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                       const SizedBox(height: 20),
                     ],
 
-                    // اختيار صورة من المعرض
-                    Text(isRealEstate ? 'صورة العقار (اختياري)' : 'صورة المكان (اختياري)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    // اختيار صورة
+                    Text(isRealEstate ? 'صورة العقار (اختياري)' : 'صورة المكان / الخدمة (اختياري)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
                     _buildImagePickerSection(),
                     const SizedBox(height: 20),
 
-                    // الاسم
-                    Text(isRealEstate ? 'عنوان/اسم العقار' : (isDoctor ? 'اسم الطبيب' : 'الاسم / العنوان الرئيسي'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    // الاسم / العنوان الرئيسي
+                    Text(_getCategoryNameTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
                     _buildTextField(_nameArController, _getCategoryNameHint(), required: true),
                     const SizedBox(height: 10),
-                    _buildTextField(_nameEnController, 'بالإنجليزي (اختياري)'),
+                    _buildTextField(_nameEnController, 'الاسم بالإنجليزي (اختياري)'),
                     const SizedBox(height: 20),
 
                     // التخصص / الوصف القصير
-                    Text(isRealEstate ? 'نوع العقار والمساحة' : (isDoctor ? 'التخصص والدرجة العلمية' : 'الوصف القصير / النشاط'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text(_getCategorySubTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
                     _buildTextField(_subArController, _getCategorySubHint(), required: true),
                     const SizedBox(height: 20),
 
                     // السعر أو مواعيد العمل
-                    Text(isRealEstate ? 'السعر وشروط الدفع' : 'مواعيد العمل / العيادة', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text(_getCategoryHoursTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
                     _buildTextField(_hoursArController, _getCategoryHoursHint(), required: true),
                     const SizedBox(height: 20),
 
                     // التفاصيل والمعلومات
-                    const Text('التفاصيل والوصف الكامل', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text(_getCategoryDescTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
                     _buildTextField(_descArController, _getCategoryDescHint(), maxLines: 4, required: true),
                     const SizedBox(height: 20),
 
-                    // العنوان
-                    const Text('العنوان والموقع بالكامل في القصير', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    // العنوان في القصير
+                    const Text('العنوان والموقع التفصيلي بالقصير 📍', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
                     _buildTextField(_addressArController, 'مثال: شارع الكورنيش، بجوار البنك الأهلي، القصير', required: true),
                     const SizedBox(height: 20),
 
-                    // أرقام التواصل والتقييم
-                    const Text('أرقام التواصل', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    // رابط الموقع على خرائط جوجل (جديد)
+                    const Text('رابط الموقع على خرائط جوجل (Google Maps URL)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue)),
+                    const SizedBox(height: 4),
+                    const Text('انسخ رابط اللوكيشن من خرائط جوجل وضعه هنا لتوجيه المستخدمين بدقة برأس الخريطة', style: TextStyle(fontSize: 12, color: Colors.grey)),
                     const SizedBox(height: 8),
-                    _buildTextField(_phoneController, 'رقم الهاتف للتواصل Direct', keyboardType: TextInputType.phone, required: true),
+                    _buildTextField(_mapUrlController, 'مثال: https://maps.app.goo.gl/xxx أو رابط موقع Google Maps', keyboardType: TextInputType.url),
+                    const SizedBox(height: 20),
+
+                    // أرقام التواصل والتقييم والعيادة
+                    const Text('أرقام التواصل والتفاعل 📞', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const SizedBox(height: 8),
+                    _buildTextField(_phoneController, 'رقم الهاتف للتواصل المباشر', keyboardType: TextInputType.phone, required: true),
                     const SizedBox(height: 10),
                     _buildTextField(_whatsappController, 'رقم الواتساب WhatsApp', keyboardType: TextInputType.phone, required: true),
                     
@@ -395,14 +460,14 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                     ],
                     if (isDoctor) ...[
                       const SizedBox(height: 10),
-                      _buildTextField(_clinicArController, 'اسم العيادة أو المركز الطبي (مثال: عيادة الشفاء)'),
+                      _buildTextField(_clinicArController, 'اسم العيادة أو المركز الطبي (مثال: عيادة الشفاء التخصصية)'),
                     ],
                     const SizedBox(height: 30),
 
                     // زر الحفظ
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 52,
                       child: ElevatedButton.icon(
                         onPressed: _saveItem,
                         icon: const Icon(Icons.save, color: Colors.white),

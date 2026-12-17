@@ -66,7 +66,7 @@ class CustomTextField extends StatelessWidget {
           color: Colors.white, borderRadius: BorderRadius.circular(15)),
       child: TextField(
         controller: controller,
-        textAlign: TextAlign.right,
+        textAlign: TextAlign.start,
         style: const TextStyle(color: Colors.black),
         onChanged: onChanged,
         decoration: InputDecoration(

@@ -241,7 +241,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           const SizedBox(height: 25),
                           Align(
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerEnd,
                             child: Text(
                               AppTranslations.translate(context, 'forgot_password'),
                               style: TextStyle(color: Colors.blue[900], fontWeight: FontWeight.bold),

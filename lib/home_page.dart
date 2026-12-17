@@ -233,7 +233,7 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(mainAxisAlignment: MainAxisAlignment.end, children: [Row(children: [Text('البحر الأحمر - مصر', style: TextStyle(color: Colors.white70, fontSize: 12)), Icon(Icons.location_on, color: Colors.orange, size: 16)])]),
+          const Row(children: [Icon(Icons.location_on, color: Colors.orange, size: 16), SizedBox(width: 4), Text('البحر الأحمر - مصر', style: TextStyle(color: Colors.white70, fontSize: 12))]),
           const SizedBox(height: 20),
           Text(AppTranslations.translate(context, 'app_title'), style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
           Text(AppTranslations.translate(context, 'explore'), style: const TextStyle(color: Colors.white70, fontSize: 14)),
@@ -256,8 +256,9 @@ class _HomePageState extends State<HomePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(AppTranslations.translate(context, 'emergency_title'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text(AppTranslations.translate(context, 'emergency_desc'), style: const TextStyle(color: Colors.white70, fontSize: 12))])),
+          const SizedBox(width: 10),
           ElevatedButton(onPressed: () => _showEmergencyOptions(context), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF263238), foregroundColor: Colors.white), child: Text(AppTranslations.translate(context, 'call'))),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(AppTranslations.translate(context, 'emergency_title'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), Text(AppTranslations.translate(context, 'emergency_desc'), style: const TextStyle(color: Colors.white70, fontSize: 12))]),
         ],
       ),
     );
