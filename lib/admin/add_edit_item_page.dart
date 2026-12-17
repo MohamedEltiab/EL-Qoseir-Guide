@@ -24,28 +24,25 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
 
   final _nameArController = TextEditingController();
   final _nameEnController = TextEditingController();
-  final _nameFrController = TextEditingController();
 
   final _subArController = TextEditingController();
   final _subEnController = TextEditingController();
-  final _subFrController = TextEditingController();
 
   final _descArController = TextEditingController();
   final _descEnController = TextEditingController();
-  final _descFrController = TextEditingController();
 
   final _addressArController = TextEditingController();
   final _addressEnController = TextEditingController();
-  final _addressFrController = TextEditingController();
 
   final _hoursArController = TextEditingController();
   final _hoursEnController = TextEditingController();
-  final _hoursFrController = TextEditingController();
 
   final _phoneController = TextEditingController();
   final _whatsappController = TextEditingController();
   final _ratingController = TextEditingController();
   final _clinicArController = TextEditingController();
+
+  String _selectedRealEstateArea = kRealEstateAreas.first;
 
   XFile? _selectedImageFile;
   String? _base64ImageString;
@@ -68,34 +65,35 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   void initState() {
     super.initState();
     final item = widget.itemToEdit;
-    _categoryKey = item?.categoryKey ?? widget.initialCategoryKey ?? 'restaurants';
+    _categoryKey = (item?.categoryKey ?? widget.initialCategoryKey ?? 'restaurants').trim().toLowerCase();
+    
+    if (item?.realEstateArea != null && item!.realEstateArea!.isNotEmpty && kRealEstateAreas.contains(item.realEstateArea)) {
+      _selectedRealEstateArea = item.realEstateArea!;
+    }
 
     if (item != null) {
       _nameArController.text = item.name.ar;
       _nameEnController.text = item.name.en;
-      _nameFrController.text = item.name.fr;
 
       _subArController.text = item.sub.ar;
       _subEnController.text = item.sub.en;
-      _subFrController.text = item.sub.fr;
 
       _descArController.text = item.desc.ar;
       _descEnController.text = item.desc.en;
-      _descFrController.text = item.desc.fr;
 
       _addressArController.text = item.address.ar;
       _addressEnController.text = item.address.en;
-      _addressFrController.text = item.address.fr;
 
       _hoursArController.text = item.hours.ar;
       _hoursEnController.text = item.hours.en;
-      _hoursFrController.text = item.hours.fr;
 
       _existingImageUrl = item.image;
       _phoneController.text = item.phone;
       _whatsappController.text = item.whatsapp;
-      _ratingController.text = item.rating.toString();
+      _ratingController.text = item.rating > 0 ? item.rating.toString() : '4.8';
       _clinicArController.text = item.clinic?.ar ?? '';
+    } else {
+      _ratingController.text = '4.8';
     }
   }
 
@@ -103,19 +101,14 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   void dispose() {
     _nameArController.dispose();
     _nameEnController.dispose();
-    _nameFrController.dispose();
     _subArController.dispose();
     _subEnController.dispose();
-    _subFrController.dispose();
     _descArController.dispose();
     _descEnController.dispose();
-    _descFrController.dispose();
     _addressArController.dispose();
     _addressEnController.dispose();
-    _addressFrController.dispose();
     _hoursArController.dispose();
     _hoursEnController.dispose();
-    _hoursFrController.dispose();
     _phoneController.dispose();
     _whatsappController.dispose();
     _ratingController.dispose();
@@ -171,46 +164,52 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
         finalImageUrl = _existingImageUrl!;
       }
 
+      final isRealEstate = _categoryKey == 'real_estate';
+      final isDoctor = _categoryKey == 'doctors';
+
       final newItem = CategoryItemModel(
         id: widget.itemToEdit?.id,
         categoryKey: _categoryKey,
         name: LocalizedText(
-          ar: _nameArController.text,
-          en: _nameEnController.text.isNotEmpty ? _nameEnController.text : _nameArController.text,
-          fr: _nameFrController.text.isNotEmpty ? _nameFrController.text : _nameArController.text,
+          ar: _nameArController.text.trim(),
+          en: _nameEnController.text.trim().isNotEmpty ? _nameEnController.text.trim() : _nameArController.text.trim(),
+          fr: _nameArController.text.trim(),
         ),
         sub: LocalizedText(
-          ar: _subArController.text,
-          en: _subEnController.text.isNotEmpty ? _subEnController.text : _subArController.text,
-          fr: _subFrController.text.isNotEmpty ? _subFrController.text : _subArController.text,
+          ar: _subArController.text.trim(),
+          en: _subEnController.text.trim().isNotEmpty ? _subEnController.text.trim() : _subArController.text.trim(),
+          fr: _subArController.text.trim(),
         ),
         desc: LocalizedText(
-          ar: _descArController.text,
-          en: _descEnController.text.isNotEmpty ? _descEnController.text : _descArController.text,
-          fr: _descFrController.text.isNotEmpty ? _descFrController.text : _descArController.text,
+          ar: _descArController.text.trim(),
+          en: _descEnController.text.trim().isNotEmpty ? _descEnController.text.trim() : _descArController.text.trim(),
+          fr: _descArController.text.trim(),
         ),
         address: LocalizedText(
-          ar: _addressArController.text,
-          en: _addressEnController.text.isNotEmpty ? _addressEnController.text : _addressArController.text,
-          fr: _addressFrController.text.isNotEmpty ? _addressFrController.text : _addressArController.text,
+          ar: _addressArController.text.trim(),
+          en: _addressEnController.text.trim().isNotEmpty ? _addressEnController.text.trim() : _addressArController.text.trim(),
+          fr: _addressArController.text.trim(),
         ),
         hours: LocalizedText(
-          ar: _hoursArController.text,
-          en: _hoursEnController.text.isNotEmpty ? _hoursEnController.text : _hoursArController.text,
-          fr: _hoursFrController.text.isNotEmpty ? _hoursFrController.text : _hoursArController.text,
+          ar: _hoursArController.text.trim(),
+          en: _hoursEnController.text.trim().isNotEmpty ? _hoursEnController.text.trim() : _hoursArController.text.trim(),
+          fr: _hoursArController.text.trim(),
         ),
         image: finalImageUrl,
-        phone: _phoneController.text,
-        whatsapp: _whatsappController.text,
-        rating: _categoryKey == 'real_estate' ? 0.0 : (double.tryParse(_ratingController.text) ?? 5.0),
-        clinic: _clinicArController.text.isNotEmpty ? LocalizedText(ar: _clinicArController.text, en: _clinicArController.text, fr: _clinicArController.text) : null,
+        phone: _phoneController.text.trim(),
+        whatsapp: _whatsappController.text.trim(),
+        rating: isRealEstate ? 0.0 : (double.tryParse(_ratingController.text.trim()) ?? 4.8),
+        clinic: (isDoctor && _clinicArController.text.trim().isNotEmpty)
+            ? LocalizedText(ar: _clinicArController.text.trim(), en: _clinicArController.text.trim(), fr: _clinicArController.text.trim())
+            : null,
+        realEstateArea: isRealEstate ? _selectedRealEstateArea : null,
         page: CategoryItemModel.getCategoryPage(_categoryKey),
       );
 
       if (widget.itemToEdit == null) {
         await FirebaseService.addItem(newItem);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت إضافة العقار / المكان بنجاح!')));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت الإضافة بنجاح!')));
         }
       } else {
         await FirebaseService.updateItem(widget.itemToEdit!.id!, newItem);
@@ -229,14 +228,61 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     }
   }
 
+  String _getCategoryNameHint() {
+    switch (_categoryKey) {
+      case 'doctors': return 'مثال: د. أحمد علي - استشاري الباطنة';
+      case 'real_estate': return 'مثال: شقة فاخرة للبيع بفيو الممشى الجديد';
+      case 'restaurants': return 'مثال: مطعم الأصدقاء';
+      case 'shops': return 'مثال: محل البركة للتمور والأغذية';
+      case 'pharmacies': return 'مثال: صيدلية مصر';
+      case 'hotels': return 'مثال: فندق وفندق البثينة';
+      case 'education': return 'مثال: أكاديمية التفوق التعليمية';
+      case 'transport': return 'مثال: مكتب مواصلات القصير';
+      case 'services': return 'مثال: مكتب الخدمات العامة والتخليص';
+      default: return 'اسم المكان/الخدمة بالعربي';
+    }
+  }
+
+  String _getCategorySubHint() {
+    switch (_categoryKey) {
+      case 'doctors': return 'مثال: استشاري الباطنة والكبد والتغذية';
+      case 'real_estate': return 'مثال: شقة للبيع - 130 م² - 3 غرف - تشطيب لوكس';
+      case 'restaurants': return 'مثال: أسماك ومأكولات بحرية ووجبات سريعة';
+      case 'shops': return 'مثال: ملابس رجالي وأطفال وأحذية';
+      case 'pharmacies': return 'مثال: جميع الأدوية والمستلزمات الطبية 24 ساعة';
+      case 'hotels': return 'مثال: إقامة شاطئية 4 نجوم مع الإفطار';
+      case 'education': return 'مثال: دروس تقوية ودروس لغات ومرحلة ثانوية';
+      case 'transport': return 'مثال: رحلات يومية من القصير إلى الغردقة وقنا';
+      case 'services': return 'مثال: صيانة وشحن واستشارات قانوية';
+      default: return 'الوصف القصير / التخصص';
+    }
+  }
+
+  String _getCategoryHoursHint() {
+    switch (_categoryKey) {
+      case 'real_estate': return 'مثال: 850,000 ج.م (أو 4,000 شهرياً)';
+      case 'doctors': return 'مثال: من 5 مساءً إلى 10 مساءً عدا الجمعة';
+      default: return 'مثال: من 9 صباحاً إلى 12 منتصف الليل أو 24 ساعة';
+    }
+  }
+
+  String _getCategoryDescHint() {
+    switch (_categoryKey) {
+      case 'real_estate': return 'تفاصيل العقار، الدور، عدد الغرف والحمامات، حالة المرافق...';
+      case 'doctors': return 'المؤهلات، الأجهزة المتاحة بالعيادة، الكشوفات والخدمات...';
+      default: return 'شرح كامل وتفاصيل الخدمات والمميزات المتاحة';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.itemToEdit != null;
     final isRealEstate = _categoryKey == 'real_estate';
+    final isDoctor = _categoryKey == 'doctors';
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? (isRealEstate ? 'تعديل عقار' : 'تعديل مكان / خدمة') : (isRealEstate ? 'إضافة عقار جديد' : 'إضافة مكان / خدمة جديد')),
+        title: Text(isEdit ? (isRealEstate ? 'تعديل عقار' : 'تعديل بيانات المكان') : (isRealEstate ? 'إضافة عقار جديد' : 'إضافة مكان / خدمة جديد')),
         centerTitle: true,
       ),
       body: _isLoading
@@ -258,9 +304,11 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // القسم الرئيسي
+                    const Text('اختر القسم الرئيسي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       value: _categoryKey,
-                      decoration: const InputDecoration(labelText: 'القسم الرئيسي', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(border: OutlineInputBorder()),
                       items: _categories.map((c) {
                         return DropdownMenuItem(
                           value: c['key'],
@@ -269,11 +317,32 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                       }).toList(),
                       onChanged: (val) {
                         if (val != null) {
-                          setState(() => _categoryKey = val);
+                          setState(() => _categoryKey = val.trim().toLowerCase());
                         }
                       },
                     ),
                     const SizedBox(height: 20),
+
+                    if (isRealEstate) ...[
+                      const Text('التقسيم / المنطقة (في القصير)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.purple)),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _selectedRealEstateArea,
+                        decoration: const InputDecoration(border: OutlineInputBorder()),
+                        items: kRealEstateAreas.map((area) {
+                          return DropdownMenuItem(
+                            value: area,
+                            child: Text(area),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _selectedRealEstateArea = val);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                    ],
 
                     // اختيار صورة من المعرض
                     Text(isRealEstate ? 'صورة العقار (اختياري)' : 'صورة المكان (اختياري)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -282,50 +351,51 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                     const SizedBox(height: 20),
 
                     // الاسم
-                    Text(isRealEstate ? 'عنوان/اسم العقار' : 'الاسم', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text(isRealEstate ? 'عنوان/اسم العقار' : (isDoctor ? 'اسم الطبيب' : 'الاسم / العنوان الرئيسي'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_nameArController, isRealEstate ? 'مثال: شقة فاخرة للبيع بالكورنيش' : 'الاسم بالعربي', required: true),
+                    _buildTextField(_nameArController, _getCategoryNameHint(), required: true),
                     const SizedBox(height: 10),
                     _buildTextField(_nameEnController, 'بالإنجليزي (اختياري)'),
                     const SizedBox(height: 20),
 
-                    // نوع العقار / الوصف القصير
-                    Text(isRealEstate ? 'نوع العقار والمساحة' : 'الوصف القصير / التخصص', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    // التخصص / الوصف القصير
+                    Text(isRealEstate ? 'نوع العقار والمساحة' : (isDoctor ? 'التخصص والدرجة العلمية' : 'الوصف القصير / النشاط'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_subArController, isRealEstate ? 'مثال: شقة للبيع - 130 م² - 3 غرف' : 'مثال: مشويات ومأكولات شرقية', required: true),
+                    _buildTextField(_subArController, _getCategorySubHint(), required: true),
                     const SizedBox(height: 20),
 
                     // السعر أو مواعيد العمل
-                    Text(isRealEstate ? 'السعر وخطة الدفع' : 'مواعيد العمل', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text(isRealEstate ? 'السعر وشروط الدفع' : 'مواعيد العمل / العيادة', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_hoursArController, isRealEstate ? 'مثال: 750,000 جنيه (أو 4,000 شهرياً)' : 'مثال: 10 ص - 12 ص أو 24 ساعة', required: true),
+                    _buildTextField(_hoursArController, _getCategoryHoursHint(), required: true),
                     const SizedBox(height: 20),
 
                     // التفاصيل والمعلومات
                     const Text('التفاصيل والوصف الكامل', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_descArController, isRealEstate ? 'المواصفات، الدور، عدد الحمامات، نوع التشطيب...' : 'شرح كامل للخدمة أو المكان', maxLines: 4, required: true),
+                    _buildTextField(_descArController, _getCategoryDescHint(), maxLines: 4, required: true),
                     const SizedBox(height: 20),
 
                     // العنوان
-                    const Text('العنوان والموقع بالكامل', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const Text('العنوان والموقع بالكامل في القصير', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_addressArController, 'مثال: شارع الكورنيش، القصير', required: true),
+                    _buildTextField(_addressArController, 'مثال: شارع الكورنيش، بجوار البنك الأهلي، القصير', required: true),
                     const SizedBox(height: 20),
 
                     // أرقام التواصل والتقييم
-                    const Text('أرقام التواصل للتواصل والرد', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const Text('أرقام التواصل', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    _buildTextField(_phoneController, 'رقم الهاتف للتواصل', keyboardType: TextInputType.phone, required: true),
+                    _buildTextField(_phoneController, 'رقم الهاتف للتواصل Direct', keyboardType: TextInputType.phone, required: true),
                     const SizedBox(height: 10),
-                    _buildTextField(_whatsappController, 'رقم الواتساب', keyboardType: TextInputType.phone, required: true),
+                    _buildTextField(_whatsappController, 'رقم الواتساب WhatsApp', keyboardType: TextInputType.phone, required: true),
+                    
                     if (!isRealEstate) ...[
                       const SizedBox(height: 10),
-                      _buildTextField(_ratingController, 'التقييم (مثال: 4.8)', keyboardType: TextInputType.number),
+                      _buildTextField(_ratingController, 'التقييم (مثال: 4.8 من 5)', keyboardType: TextInputType.number),
                     ],
-                    if (_categoryKey == 'doctors') ...[
+                    if (isDoctor) ...[
                       const SizedBox(height: 10),
-                      _buildTextField(_clinicArController, 'اسم العيادة (للأطباء)'),
+                      _buildTextField(_clinicArController, 'اسم العيادة أو المركز الطبي (مثال: عيادة الشفاء)'),
                     ],
                     const SizedBox(height: 30),
 

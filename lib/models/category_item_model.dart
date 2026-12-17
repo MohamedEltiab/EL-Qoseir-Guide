@@ -40,6 +40,35 @@ class LocalizedText {
   }
 }
 
+const List<String> kRealEstateAreas = [
+  'تقسيم الأمل',
+  'امتداد الأمل',
+  'شنيشن',
+  'الإذاعة والتلفزيون',
+  'العوينة القديمة',
+  'العوينة الجديدة',
+  'حي الزهراء',
+  'المستعمرة',
+  'العدوي',
+  'النزهة',
+  'المنتزه',
+  'الشروق',
+  'الكوثر',
+  'علي بن أبي طالب',
+  'عثمان بن عفان',
+  'الفيروز',
+  'الحجاز',
+  'الحدائق',
+  'الجمعية',
+  'الشمال السياحي',
+  'الإسكان السياحي',
+  'التلتميات',
+  'عمائر مبارك',
+  'غرف فلامنكو',
+  'مشاريع فلامنكو',
+  'الممشي الجديد',
+];
+
 class CategoryItemModel {
   final String? id;
   final LocalizedText name;
@@ -52,6 +81,7 @@ class CategoryItemModel {
   final String whatsapp;
   final double rating;
   final LocalizedText? clinic;
+  final String? realEstateArea;
   final String categoryKey;
   final Widget page;
 
@@ -67,6 +97,7 @@ class CategoryItemModel {
     required this.whatsapp,
     this.rating = 0.0,
     this.clinic,
+    this.realEstateArea,
     required this.categoryKey,
     required this.page,
   });
@@ -83,12 +114,14 @@ class CategoryItemModel {
       'whatsapp': whatsapp,
       'rating': rating,
       if (clinic != null) 'clinic': clinic!.toMap(),
-      'categoryKey': categoryKey,
+      if (realEstateArea != null && realEstateArea!.isNotEmpty) 'realEstateArea': realEstateArea,
+      'categoryKey': categoryKey.trim().toLowerCase(),
     };
   }
 
   factory CategoryItemModel.fromFirestore(Map<String, dynamic> doc, String docId) {
-    final catKey = doc['categoryKey']?.toString() ?? 'restaurants';
+    final rawCatKey = doc['categoryKey'] ?? doc['category'] ?? doc['category_key'];
+    final catKey = rawCatKey?.toString().trim().toLowerCase() ?? 'restaurants';
     return CategoryItemModel(
       id: docId,
       name: LocalizedText.fromMap(doc['name']),
@@ -101,6 +134,7 @@ class CategoryItemModel {
       whatsapp: doc['whatsapp']?.toString() ?? '',
       rating: (doc['rating'] as num?)?.toDouble() ?? 0.0,
       clinic: doc['clinic'] != null ? LocalizedText.fromMap(doc['clinic']) : null,
+      realEstateArea: doc['realEstateArea']?.toString(),
       categoryKey: catKey,
       page: getCategoryPage(catKey),
     );

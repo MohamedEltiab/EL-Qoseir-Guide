@@ -23,7 +23,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _bottomNavIndex = 0;
-  String _selectedCategoryKey = 'all';
+  String _selectedCategoryKey = 'restaurants';
+  String _selectedRealEstateArea = 'الكل';
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
@@ -39,8 +40,19 @@ class _HomePageState extends State<HomePage> {
     final query = _searchQuery.trim().toLowerCase();
 
     return DataStore.allItems.where((item) {
-      final matchesCategory = _selectedCategoryKey == 'all' || item.categoryKey == _selectedCategoryKey;
-      if (query.isEmpty) return matchesCategory;
+      final matchesCategory = item.categoryKey.trim().toLowerCase() == _selectedCategoryKey.trim().toLowerCase();
+      if (!matchesCategory) return false;
+
+      if (_selectedCategoryKey == 'real_estate' && _selectedRealEstateArea != 'الكل') {
+        final matchesArea = item.realEstateArea == _selectedRealEstateArea ||
+                            item.address.ar.contains(_selectedRealEstateArea) ||
+                            item.sub.ar.contains(_selectedRealEstateArea) ||
+                            item.desc.ar.contains(_selectedRealEstateArea) ||
+                            item.name.ar.contains(_selectedRealEstateArea);
+        if (!matchesArea) return false;
+      }
+
+      if (query.isEmpty) return true;
 
       final nameMatch = item.name.get(locale).toLowerCase().contains(query) ||
                         item.name.ar.toLowerCase().contains(query) ||
@@ -52,7 +64,7 @@ class _HomePageState extends State<HomePage> {
       final addressMatch = item.address.get(locale).toLowerCase().contains(query) ||
                            item.address.ar.toLowerCase().contains(query);
 
-      return matchesCategory && (nameMatch || subMatch || descMatch || addressMatch);
+      return nameMatch || subMatch || descMatch || addressMatch;
     }).toList();
   }
 
@@ -105,7 +117,7 @@ class _HomePageState extends State<HomePage> {
                 context,
                 MaterialPageRoute(
                   builder: (c) => AddEditItemPage(
-                    initialCategoryKey: _selectedCategoryKey != 'all' ? _selectedCategoryKey : null,
+                    initialCategoryKey: _selectedCategoryKey,
                   ),
                 ),
               ),
@@ -142,6 +154,7 @@ class _HomePageState extends State<HomePage> {
               _buildHeader(context),
               _buildEmergencyBanner(context),
               _buildCategoryFilter(context),
+              if (_selectedCategoryKey == 'real_estate') _buildRealEstateAreaFilter(context),
               _buildServiceList(context, _filteredServices),
             ],
           ),
@@ -251,7 +264,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildCategoryFilter(BuildContext context) {
-    final List<String> categoriesKeys = ['all', 'restaurants', 'doctors', 'pharmacies', 'shops', 'hotels', 'education', 'transport', 'services', 'real_estate'];
+    final List<String> categoriesKeys = ['restaurants', 'doctors', 'pharmacies', 'shops', 'hotels', 'education', 'transport', 'services', 'real_estate'];
     return SizedBox(
       height: 60,
       child: ListView.builder(
@@ -270,6 +283,37 @@ class _HomePageState extends State<HomePage> {
               onSelected: (val) => setState(() => _selectedCategoryKey = key),
               selectedColor: const Color(0xFF004D40),
               labelStyle: TextStyle(color: isSelected ? Colors.white : (Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black)),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildRealEstateAreaFilter(BuildContext context) {
+    final List<String> areaOptions = ['الكل', ...kRealEstateAreas];
+    return Container(
+      height: 50,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        itemCount: areaOptions.length,
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        itemBuilder: (context, index) {
+          final area = areaOptions[index];
+          final isSelected = _selectedRealEstateArea == area;
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: ChoiceChip(
+              label: Text(area, style: const TextStyle(fontSize: 12)),
+              selected: isSelected,
+              onSelected: (val) => setState(() => _selectedRealEstateArea = area),
+              selectedColor: Colors.purple.shade700,
+              labelStyle: TextStyle(
+                color: isSelected ? Colors.white : (Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black87),
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
             ),
           );
         },

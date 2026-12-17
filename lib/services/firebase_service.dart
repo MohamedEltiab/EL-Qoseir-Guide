@@ -52,7 +52,7 @@ class FirebaseService {
   // تعديل عنصر موجود
   static Future<void> updateItem(String id, CategoryItemModel item) async {
     try {
-      await _firestore.collection(_itemsCollection).doc(id).update(item.toMap());
+      await _firestore.collection(_itemsCollection).doc(id).set(item.toMap());
     } catch (e) {
       debugPrint('Error updating item: $e');
       rethrow;
